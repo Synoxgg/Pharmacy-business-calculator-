@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Pharmacy Business Calculator</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --card: #111827;
+    --card-alt: #162033;
+    --border: #1f2d47;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #10b981;
+    --accent-soft: rgba(16, 185, 129, 0.14);
+    --blue: #38bdf8;
+    --amber: #f59e0b;
+    --rose: #fb7185;
+    --purple: #a78bfa;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    padding: 14px 12px 32px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.4;
+  }
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .title-wrap h1 {
+    font-size: 18px;
+    margin: 0;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+  }
+  .title-wrap p {
+    font-size: 12px;
+    margin: 2px 0 0;
+    color: var(--muted);
+  }
+  .reset-btn {
+    background: var(--card-alt);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .reset-btn:active { opacity: 0.75; }
+
+  .presets {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .preset-btn {
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+  }
+  .preset-btn small {
+    display: block;
+    color: var(--muted);
+    font-weight: 400;
+    font-size: 11px;
+    margin-top: 2px;
+  }
+  .preset-btn.active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .kpi {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px;
+  }
+  .kpi.primary {
+    border-color: rgba(16, 185, 129, 0.45);
+    background: linear-gradient(180deg, rgba(16, 185, 129, 0.12), var(--card));
+  }
+  .kpi.danger {
+    border-color: rgba(251, 113, 133, 0.55);
+    background: linear-gradient(180deg, rgba(251, 113, 133, 0.14), var(--card));
+  }
+  .kpi-label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    font-weight: 600;
+  }
+  .kpi-val {
+    font-size: 20px;
+    font-weight: 800;
+    margin: 4px 0 2px;
+    letter-spacing: -0.3px;
+  }
+  .kpi-val.pos { color: var(--accent); }
+  .kpi-val.neg { color: var(--rose); }
+  .kpi-val.blue { color: var(--blue); }
+  .kpi-val.amber { color: var(--amber); }
+  .kpi-sub {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .card-title {
+    font-size: 14px;
+    font-weight: 700;
+    margin: 0;
+  }
+  .badge {
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--card-alt);
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+
+  .ctrl {
+    margin-bottom: 14px;
+  }
+  .ctrl:last-child { margin-bottom: 0; }
+  .ctrl-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .ctrl-top label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .ctrl-top .hint {
+    display: block;
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--muted);
+  }
+  .num-wrap {
+    display: flex;
+    align-items: center;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 4px 8px;
+    min-width: 108px;
+  }
+  .num-wrap span {
+    color: var(--muted);
+    font-size: 13px;
+    margin-right: 4px;
+  }
+  .num-wrap input {
+    width: 78px;
+    background: transparent;
+    border: none;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 700;
+    text-align: right;
+    outline: none;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    height: 6px;
+    cursor: pointer;
+  }
+
+  .toggle-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .switch {
+    position: relative;
+    display: inline-block;
+    width: 48px;
+    height: 26px;
+    flex-shrink: 0;
+  }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider-sw {
+    position: absolute;
+    cursor: pointer;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: #334155;
+    border-radius: 26px;
+    transition: 0.2s;
+  }
+  .slider-sw:before {
+    position: absolute;
+    content: "";
+    height: 20px; width: 20px;
+    left: 3px; bottom: 3px;
+    background: #fff;
+    border-radius: 50%;
+    transition: 0.2s;
+  }
+  .switch input:checked + .slider-sw { background: var(--accent); }
+  .switch input:checked + .slider-sw:before { transform: translateX(22px); }
+
+  .personal-body {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+  .personal-body.hidden { display: none; }
+
+  .seg-group {
+    display: flex;
+    gap: 6px;
+  }
+  .seg-btn {
+    flex: 1;
+    padding: 7px 0;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .seg-btn.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .closing-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    text-align: center;
+  }
+  .closing-item {
+    background: var(--card-alt);
+    border-radius: 10px;
+    padding: 9px 6px;
+    border: 1px solid var(--border);
+  }
+  .closing-item .lbl { font-size: 10px; color: var(--muted); }
+  .closing-item .val { font-size: 14px; font-weight: 800; margin-top: 3px; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  th, td {
+    padding: 8px 4px;
+    border-bottom: 1px solid var(--border);
+  }
+  th {
+    text-align: left;
+    color: var(--muted);
+    font-size: 11px;
+    text-transform: uppercase;
+  }
+  th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.subtotal td {
+    font-weight: 700;
+    background: rgba(56, 189, 248, 0.06);
+  }
+  tr.final td {
+    font-weight: 800;
+    font-size: 13.5px;
+    border-bottom: none;
+    background: rgba(16, 185, 129, 0.1);
+  }
+  tr.final.loss td {
+    background: rgba(251, 113, 133, 0.12);
+    color: var(--rose);
+  }
+  tr.personal-row td { color: #d8b4fe; }
+  .muted-row td { color: var(--muted); }
+
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .tab-btn {
+    flex: 1;
+    padding: 8px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .tab-btn.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .bar-row { margin-bottom: 10px; }
+  .bar-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    margin-bottom: 4px;
+  }
+  .bar-track {
+    width: 100%;
+    height: 12px;
+    background: var(--bg);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+  }
+  .chart-wrap { width: 100%; overflow: hidden; }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+  .legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .footer-note {
+    font-size: 11px;
+    color: var(--muted);
+    text-align: center;
+    margin-top: 6px;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="title-wrap">
+    <h1>Pharmacy Business Calculator</h1>
+    <p>Jan Aushadhi 30% Margin, Daily Expenses &amp; Net Profit</p>
+  </div>
+  <button class="reset-btn" onclick="resetDefaults()">Reset</button>
+</div>
+
+<div class="presets">
+  <button class="preset-btn" id="p0" onclick="applyPreset(0)">Starter (₹5k/day)<small>Family Pharmacist</small></button>
+  <button class="preset-btn" id="p1" onclick="applyPreset(1)">Family (₹10k/day)<small>₹0 Staff Salary</small></button>
+  <button class="preset-btn" id="p2" onclick="applyPreset(2)">Hired Staff (₹10k/day)<small>₹15k Staff Salary</small></button>
+  <button class="preset-btn" id="p3" onclick="applyPreset(3)">High Volume (₹20k/day)<small>Full Scale Store</small></button>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi primary" id="kpiMainCard">
+    <div class="kpi-label" id="kpiMainLabel">Monthly Net Surplus</div>
+    <div class="kpi-val pos" id="kpiMainVal">₹52,714</div>
+    <div class="kpi-sub" id="kpiMainSub">₹1,757/day • Shop: ₹62,714</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">Total Daily Expenses</div>
+    <div class="kpi-val amber" id="kpiExpVal">₹1,500</div>
+    <div class="kpi-sub" id="kpiExpSub">₹45,000/mo (Shop + Personal)</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">Break-Even / Day</div>
+    <div class="kpi-val blue" id="kpiBeVal">₹4,102</div>
+    <div class="kpi-sub" id="kpiBeSub">Margin-only floor: ₹5,250</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">Daily Restock Reserve</div>
+    <div class="kpi-val" id="kpiStockVal">₹7,143</div>
+    <div class="kpi-sub" id="kpiStockSub">Keep aside for PMBI + GST</div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-head">
+    <h2 class="card-title">Evening Cash Register Split (Per Day)</h2>
+    <span class="badge" id="closingSalesBadge">Sales: ₹10,000</span>
+  </div>
+  <div class="closing-grid">
+    <div class="closing-item">
+      <div class="lbl">Stock + GST Vault</div>
+      <div class="val" style="color:var(--blue)" id="closeStock">₹7,143</div>
+    </div>
+    <div class="closing-item">
+      <div class="lbl">Daily Expenses</div>
+      <div class="val" style="color:var(--amber)" id="closeExp">₹1,500</div>
+    </div>
+    <div class="closing-item">
+      <div class="lbl" id="closeNetLbl">Net Savings*</div>
+      <div class="val" style="color:var(--accent)" id="closeNet">₹1,757</div>
+    </div>
+  </div>
+  <div style="font-size:11px;color:var(--muted);margin-top:8px;" id="closingNote">
+    *Includes ₹400/day equivalent from the monthly PMBI incentive (settled monthly).
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-head">
+    <h2 class="card-title">Shop Revenue &amp; Expenses</h2>
+    <span class="badge" id="shopOpexBadge">Shop OpEx: ₹35,000/mo</span>
+  </div>
+
+  <div class="ctrl">
+    <div class="ctrl-top">
+      <label>Daily Revenue (MRP Sales)<span class="hint" id="hintMonthlySales">₹3,00,000 / month</span></label>
+      <div class="num-wrap"><span>₹</span><input type="number" id="inDailySales" min="0" max="200000" step="500" oninput="syncFromInput('daily_sales', this.value)" /></div>
+    </div>
+    <input type="range" id="slDailySales" min="500" max="50000" step="500" oninput="syncFromSlider('daily_sales', this.value)" />
+  </div>
+
+  <div class="ctrl">
+    <div class="ctrl-top">
+      <label>Shop Rent (Monthly)<span class="hint" id="hintRentDaily">₹500 / day</span></label>
+      <div class="num-wrap"><span>₹</span><input type="number" id="inRent" min="0" max="200000" step="500" oninput="syncFromInput('monthly_rent', this.value)" /></div>
+    </div>
+    <input type="range" id="slRent" min="0" max="50000" step="500" oninput="syncFromSlider('monthly_rent', this.value)" />
+  </div>
+
+  <div class="ctrl">
+    <div class="ctrl-top">
+      <label>Pharmacist / Staff (Monthly)<span class="hint" id="hintStaffDaily">₹500 / day</span></label>
+      <div class="num-wrap"><span>₹</span><input type="number" id="inStaff" min="0" max="200000" step="500" oninput="syncFromInput('monthly_staff', this.value)" /></div>
+    </div>
+    <input type="range" id="slStaff" min="0" max="50000" step="500" oninput="syncFromSlider('monthly_staff', this.value)" />
+  </div>
+
+  <div class="ctrl">
+    <div class="ctrl-top">
+      <label>Electricity, Wi-Fi &amp; POS (Monthly)<span class="hint" id="hintUtilDaily">₹67 / day</span></label>
+      <div class="num-wrap"><span>₹</span><input type="number" id="inUtil" min="0" max="50000" step="250" oninput="syncFromInput('monthly_utilities', this.value)" /></div>
+    </div>
+    <input type="range" id="slUtil" min="0" max="15000" step="250" oninput="syncFromSlider('monthly_utilities', this.value)" />
+  </div>
+
+  <div class="ctrl">
+    <div class="ctrl-top">
+      <label>Daily Shop Counter &amp; Misc (Per Day)<span class="hint" id="hintMiscMonthly">₹3,000 / month</span></label>
+      <div class="num-wrap"><span>₹</span><input type="number" id="inMisc" min="0" max="10000" step="25" oninput="syncFromInput('daily_misc', this.value)" /></div>
+    </div>
+    <input type="range" id="slMisc" min="0" max="2000" step="25" oninput="syncFromSlider('daily_misc', this.value)" />
+  </div>
+</div>
+
+<div class="card">
+  <div class="toggle-row">
+    <div>
+      <h2 class="card-title">Personal Expenses (Owner's Draw)</h2>
+      <div style="font-size:11.5px;color:var(--muted);margin-top:2px;" id="personalSummaryTxt">Active: ₹10,000/mo (₹333/day)</div>
+    </div>
+    <label class="switch">
+      <input type="checkbox" id="chkPersonal" onchange="togglePersonal(this.checked)" />
+      <span class="slider-sw"></span>
+    </label>
+  </div>
+
+  <div class="personal-body" id="personalBody">
+    <div class="ctrl">
+      <div class="ctrl-top">
+        <label>Monthly Personal Fixed<span class="hint">PG/living, bills, personal care</span></label>
+        <div class="num-wrap"><span>₹</span><input type="number" id="inPersFixed" min="0" max="200000" step="500" oninput="syncFromInput('monthly_personal_fixed', this.value)" /></div>
+      </div>
+      <input type="range" id="slPersFixed" min="0" max="50000" step="500" oninput="syncFromSlider('monthly_personal_fixed', this.value)" />
+    </div>
+
+    <div class="ctrl">
+      <div class="ctrl-top">
+        <label>Daily Personal Spend (Per Day)<span class="hint" id="hintPersDailyMo">₹3,000 / month (food, fuel, pocket)</span></label>
+        <div class="num-wrap"><span>₹</span><input type="number" id="inPersDaily" min="0" max="10000" step="25" oninput="syncFromInput('daily_personal_spend', this.value)" /></div>
+      </div>
+      <input type="range" id="slPersDaily" min="0" max="2000" step="25" oninput="syncFromSlider('daily_personal_spend', this.value)" />
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-head">
+    <h2 class="card-title">PMBI Margin &amp; Tax Rules</h2>
+    <span class="badge" id="effMarginBadge">Eff. Gross: 32.6%</span>
+  </div>
+
+  <div class="ctrl">
+    <div class="ctrl-top">
+      <label>Operating Margin % (Ex-GST)<span class="hint">PMBI standard: 30%</span></label>
+      <div class="num-wrap"><input type="number" id="inMargin" min="5" max="60" step="1" oninput="syncFromInput('margin_pct', this.value)" /><span>%</span></div>
+    </div>
+    <input type="range" id="slMargin" min="15" max="40" step="1" oninput="syncFromSlider('margin_pct', this.value)" />
+  </div>
+
+  <div class="ctrl">
+    <div class="ctrl-top"><label>GST Slab Included in MRP</label></div>
+    <div class="seg-group">
+      <button class="seg-btn" id="gst0" onclick="setGst(0)">0% GST</button>
+      <button class="seg-btn" id="gst5" onclick="setGst(5)">5% GST</button>
+      <button class="seg-btn" id="gst12" onclick="setGst(12)">12% GST</button>
+    </div>
+  </div>
+
+  <div class="toggle-row" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
+    <div>
+      <div style="font-size:13px;font-weight:600;">Include 12% Monthly PMBI Incentive</div>
+      <div style="font-size:11px;color:var(--muted);">Capped at ₹12,000/month (requires stock mandate)</div>
+    </div>
+    <label class="switch">
+      <input type="checkbox" id="chkIncentive" onchange="toggleIncentive(this.checked)" />
+      <span class="slider-sw"></span>
+    </label>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-head">
+    <h2 class="card-title">Profit &amp; Loss Statement</h2>
+    <span class="badge">30-Day Month</span>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>Line Item</th>
+        <th class="num">Daily</th>
+        <th class="num">Monthly</th>
+      </tr>
+    </thead>
+    <tbody id="pnlBody"></tbody>
+  </table>
+</div>
+
+<div class="card">
+  <div class="tabs">
+    <button class="tab-btn active" id="tabBreakdown" onclick="setTab('breakdown')">Monthly Breakdown</button>
+    <button class="tab-btn" id="tabCurve" onclick="setTab('curve')">Break-Even Curve</button>
+  </div>
+  <div id="chartBreakdown"></div>
+  <div id="chartCurve" style="display:none;"></div>
+</div>
+
+<div class="footer-note">
+  All values auto-save offline on your device. Estimates only; verify GST &amp; tax rules with a CA.
+</div>
+
+<script>
+const STORAGE_KEY = "pharmacy_calc_state_v1";
+
+const DEFAULTS = {
+  daily_sales: 10000,
+  monthly_rent: 15000,
+  monthly_staff: 15000,
+  monthly_utilities: 2000,
+  daily_misc: 100,
+  include_personal: true,
+  monthly_personal_fixed: 7000,
+  daily_personal_spend: 100,
+  margin_pct: 30,
+  gst_pct: 5,
+  include_incentive: true,
+  incentive_pct: 12,
+  incentive_cap: 12000,
+  active_tab: "breakdown"
+};
+
+const PRESETS = [
+  { daily_sales: 5000, monthly_rent: 15000, monthly_staff: 0, monthly_utilities: 2000, daily_misc: 100 },
+  { daily_sales: 10000, monthly_rent: 15000, monthly_staff: 0, monthly_utilities: 2000, daily_misc: 100 },
+  { daily_sales: 10000, monthly_rent: 15000, monthly_staff: 15000, monthly_utilities: 2000, daily_misc: 100 },
+  { daily_sales: 20000, monthly_rent: 15000, monthly_staff: 15000, monthly_utilities: 2000, daily_misc: 100 }
+];
+
+let state = loadState();
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return Object.assign({}, DEFAULTS, JSON.parse(raw));
+  } catch (e) {}
+  return Object.assign({}, DEFAULTS);
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+function fmtINR(n) {
+  const neg = n < 0;
+  const rounded = Math.round(Math.abs(n));
+  return (neg ? "-₹" : "₹") + rounded.toLocaleString("en-IN");
+}
+
+function compute(s) {
+  const days = 30;
+  const mRate = s.margin_pct / 100;
+  const gRate = s.gst_pct / 100;
+  const iRate = s.include_incentive ? (s.incentive_pct / 100) : 0;
+
+  const monthly_sales = s.daily_sales * days;
+  const monthly_pretax = monthly_sales / (1 + gRate);
+  const monthly_gst = monthly_sales - monthly_pretax;
+  const monthly_base_margin = monthly_pretax * mRate;
+  const monthly_cogs_ex_gst = monthly_pretax * (1 - mRate);
+
+  const monthly_incentive = s.include_incentive
+    ? Math.min(monthly_cogs_ex_gst * iRate, s.incentive_cap)
+    : 0;
+  const monthly_gross = monthly_base_margin + monthly_incentive;
+
+  const monthly_misc = s.daily_misc * days;
+  const monthly_shop_opex = s.monthly_rent + s.monthly_staff + s.monthly_utilities + monthly_misc;
+  const daily_shop_opex = monthly_shop_opex / days;
+
+  const monthly_pers_fixed = s.include_personal ? s.monthly_personal_fixed : 0;
+  const monthly_pers_daily_sum = s.include_personal ? (s.daily_personal_spend * days) : 0;
+  const monthly_personal = monthly_pers_fixed + monthly_pers_daily_sum;
+  const daily_personal = monthly_personal / days;
+
+  const monthly_total_outflow = monthly_shop_opex + monthly_personal;
+  const daily_total_outflow = monthly_total_outflow / days;
+
+  const monthly_biz_profit = monthly_gross - monthly_shop_opex;
+  const daily_biz_profit = monthly_biz_profit / days;
+
+  const monthly_surplus = monthly_biz_profit - monthly_personal;
+  const daily_surplus = monthly_surplus / days;
+
+  const daily_restock = (monthly_cogs_ex_gst + monthly_gst) / days;
+
+  const eff_margin = mRate / (1 + gRate);
+  const eff_inc = ((1 - mRate) / (1 + gRate)) * iRate;
+  const eff_total = eff_margin + eff_inc;
+
+  function calcBE(targetMonthly) {
+    const beMarginMonthly = eff_margin > 0 ? targetMonthly / eff_margin : 0;
+    let beIncMonthly = beMarginMonthly;
+    if (s.include_incentive && iRate > 0) {
+      const capPurchase = s.incentive_cap / iRate;
+      const capMrp = capPurchase / ((1 - mRate) / (1 + gRate));
+      const grossAtCap = capMrp * eff_margin + s.incentive_cap;
+      if (targetMonthly <= grossAtCap) {
+        beIncMonthly = targetMonthly / eff_total;
+      } else {
+        beIncMonthly = (targetMonthly - s.incentive_cap) / eff_margin;
+      }
+    }
+    return {
+      dailyActive: beIncMonthly / days,
+      monthlyActive: beIncMonthly,
+      dailyMarginOnly: beMarginMonthly / days,
+      monthlyMarginOnly: beMarginMonthly
+    };
+  }
+
+  const shopBE = calcBE(monthly_shop_opex);
+  const allBE = calcBE(monthly_total_outflow);
+
+  return {
+    monthly_sales,
+    monthly_pretax,
+    monthly_gst,
+    monthly_cogs_ex_gst,
+    monthly_base_margin,
+    monthly_incentive,
+    monthly_gross,
+    monthly_misc,
+    monthly_shop_opex,
+    daily_shop_opex,
+    monthly_personal,
+    daily_personal,
+    monthly_total_outflow,
+    daily_total_outflow,
+    monthly_biz_profit,
+    daily_biz_profit,
+    monthly_surplus,
+    daily_surplus,
+    daily_restock,
+    gross_pct: monthly_sales > 0 ? (monthly_gross / monthly_sales) * 100 : 0,
+    shopBE,
+    allBE
+  };
+}
+
+function syncControls() {
+  const map = [
+    ["inDailySales", "slDailySales", state.daily_sales],
+    ["inRent", "slRent", state.monthly_rent],
+    ["inStaff", "slStaff", state.monthly_staff],
+    ["inUtil", "slUtil", state.monthly_utilities],
+    ["inMisc", "slMisc", state.daily_misc],
+    ["inPersFixed", "slPersFixed", state.monthly_personal_fixed],
+    ["inPersDaily", "slPersDaily", state.daily_personal_spend],
+    ["inMargin", "slMargin", state.margin_pct]
+  ];
+  map.forEach(([inId, slId, val]) => {
+    const inEl = document.getElementById(inId);
+    const slEl = document.getElementById(slId);
+    if (document.activeElement !== inEl) inEl.value = val;
+    slEl.value = Math.min(Math.max(val, Number(slEl.min)), Number(slEl.max));
+  });
+
+  document.getElementById("chkPersonal").checked = state.include_personal;
+  document.getElementById("personalBody").classList.toggle("hidden", !state.include_personal);
+  document.getElementById("chkIncentive").checked = state.include_incentive;
+
+  [0, 5, 12].forEach(g => {
+    document.getElementById("gst" + g).classList.toggle("active", state.gst_pct === g);
+  });
+
+  PRESETS.forEach((p, idx) => {
+    const match = p.daily_sales === state.daily_sales &&
+      p.monthly_rent === state.monthly_rent &&
+      p.monthly_staff === state.monthly_staff &&
+      p.monthly_utilities === state.monthly_utilities &&
+      p.daily_misc === state.daily_misc;
+    document.getElementById("p" + idx).classList.toggle("active", match);
+  });
+}
+
+function render() {
+  syncControls();
+  const r = compute(state);
+
+  document.getElementById("hintMonthlySales").textContent = fmtINR(r.monthly_sales) + " / month";
+  document.getElementById("hintRentDaily").textContent = fmtINR(state.monthly_rent / 30) + " / day";
+  document.getElementById("hintStaffDaily").textContent = fmtINR(state.monthly_staff / 30) + " / day";
+  document.getElementById("hintUtilDaily").textContent = fmtINR(state.monthly_utilities / 30) + " / day";
+  document.getElementById("hintMiscMonthly").textContent = fmtINR(r.monthly_misc) + " / month";
+  document.getElementById("hintPersDailyMo").textContent = fmtINR(state.daily_personal_spend * 30) + " / month (food, fuel, pocket)";
+  document.getElementById("shopOpexBadge").textContent = "Shop OpEx: " + fmtINR(r.monthly_shop_opex) + "/mo";
+  document.getElementById("effMarginBadge").textContent = "Eff. Gross: " + r.gross_pct.toFixed(1) + "%";
+
+  document.getElementById("personalSummaryTxt").textContent = state.include_personal
+    ? "Active: " + fmtINR(r.monthly_personal) + "/mo (" + fmtINR(r.daily_personal) + "/day)"
+    : "Off: Business-only profit view";
+
+  const mainVal = state.include_personal ? r.monthly_surplus : r.monthly_biz_profit;
+  const mainDaily = state.include_personal ? r.daily_surplus : r.daily_biz_profit;
+  const mainCard = document.getElementById("kpiMainCard");
+  const mainValEl = document.getElementById("kpiMainVal");
+  mainCard.className = "kpi " + (mainVal >= 0 ? "primary" : "danger");
+  mainValEl.className = "kpi-val " + (mainVal >= 0 ? "pos" : "neg");
+  document.getElementById("kpiMainLabel").textContent = state.include_personal
+    ? (mainVal >= 0 ? "Monthly Net Surplus" : "Monthly Net Deficit")
+    : (mainVal >= 0 ? "Monthly Shop Profit" : "Monthly Shop Loss");
+  mainValEl.textContent = fmtINR(mainVal);
+  document.getElementById("kpiMainSub").textContent = state.include_personal
+    ? fmtINR(mainDaily) + "/day • Shop: " + fmtINR(r.monthly_biz_profit)
+    : fmtINR(mainDaily) + "/day (" + (r.monthly_sales > 0 ? ((mainVal / r.monthly_sales) * 100).toFixed(1) : "0.0") + "% net)";
+
+  document.getElementById("kpiExpVal").textContent = fmtINR(r.daily_total_outflow);
+  document.getElementById("kpiExpSub").textContent = fmtINR(r.monthly_total_outflow) + "/mo " +
+    (state.include_personal ? "(Shop + Personal)" : "(Shop only)");
+
+  const activeBE = state.include_personal ? r.allBE : r.shopBE;
+  document.getElementById("kpiBeVal").textContent = fmtINR(activeBE.dailyActive);
+  document.getElementById("kpiBeSub").textContent = state.include_personal
+    ? "Shop-only: " + fmtINR(r.shopBE.dailyActive) + " • No-inc: " + fmtINR(activeBE.dailyMarginOnly)
+    : "Margin-only floor: " + fmtINR(activeBE.dailyMarginOnly);
+
+  document.getElementById("kpiStockVal").textContent = fmtINR(r.daily_restock);
+  document.getElementById("kpiStockSub").textContent = fmtINR(r.daily_restock * 30) + "/mo PMBI + GST";
+
+  document.getElementById("closingSalesBadge").textContent = "Sales: " + fmtINR(state.daily_sales);
+  document.getElementById("closeStock").textContent = fmtINR(r.daily_restock);
+  document.getElementById("closeExp").textContent = fmtINR(r.daily_total_outflow);
+  const closeNetEl = document.getElementById("closeNet");
+  closeNetEl.textContent = fmtINR(mainDaily);
+  closeNetEl.style.color = mainDaily >= 0 ? "var(--accent)" : "var(--rose)";
+  document.getElementById("closeNetLbl").textContent = state.include_personal ? "Net Savings*" : "Shop Profit*";
+  document.getElementById("closingNote").textContent = state.include_incentive
+    ? "*Includes " + fmtINR(r.monthly_incentive / 30) + "/day equivalent from the " + fmtINR(r.monthly_incentive) + "/mo PMBI incentive."
+    : "*Calculated strictly on base operating margin (PMBI incentive toggled OFF).";
+
+  const rows = [
+    { name: "Revenue (MRP Sales)", d: state.daily_sales, m: r.monthly_sales, cls: "" },
+    { name: "Medicine Cost (ex-GST)", d: -r.monthly_cogs_ex_gst / 30, m: -r.monthly_cogs_ex_gst, cls: "muted-row" },
+    { name: "GST in MRP (" + state.gst_pct + "%)", d: -r.monthly_gst / 30, m: -r.monthly_gst, cls: "muted-row" },
+    { name: state.margin_pct + "% Base Margin", d: r.monthly_base_margin / 30, m: r.monthly_base_margin, cls: "" },
+    { name: "PMBI Incentive (12%, max ₹12k)", d: r.monthly_incentive / 30, m: r.monthly_incentive, cls: "" },
+    { name: "Total Gross Earnings", d: r.monthly_gross / 30, m: r.monthly_gross, cls: "subtotal" },
+    { name: "Shop Rent", d: -state.monthly_rent / 30, m: -state.monthly_rent, cls: "muted-row" },
+    { name: "Pharmacist / Staff", d: -state.monthly_staff / 30, m: -state.monthly_staff, cls: "muted-row" },
+    { name: "Electricity, Wi-Fi & POS", d: -state.monthly_utilities / 30, m: -state.monthly_utilities, cls: "muted-row" },
+    { name: "Daily Shop Counter Misc", d: -state.daily_misc, m: -r.monthly_misc, cls: "muted-row" },
+    { name: "Total Shop Operating Expenses", d: -r.daily_shop_opex, m: -r.monthly_shop_opex, cls: "subtotal" },
+    { name: "Business Net Profit", d: r.daily_biz_profit, m: r.monthly_biz_profit, cls: state.include_personal ? "subtotal" : (r.monthly_biz_profit >= 0 ? "final" : "final loss") }
+  ];
+
+  if (state.include_personal) {
+    rows.push({ name: "Less: Personal Expenses", d: -r.daily_personal, m: -r.monthly_personal, cls: "personal-row" });
+    rows.push({
+      name: r.monthly_surplus >= 0 ? "Net Take-Home Surplus" : "Net Monthly Deficit",
+      d: r.daily_surplus,
+      m: r.monthly_surplus,
+      cls: r.monthly_surplus >= 0 ? "final" : "final loss"
+    });
+  }
+
+  document.getElementById("pnlBody").innerHTML = rows.map(row =>
+    `<tr class="${row.cls}"><td>${row.name}</td><td class="num">${fmtINR(row.d)}</td><td class="num">${fmtINR(row.m)}</td></tr>`
+  ).join("");
+
+  renderCharts(r);
+}
+
+function renderCharts(r) {
+  const maxRef = Math.max(r.monthly_sales, r.monthly_total_outflow, 1);
+  const items = [
+    { lbl: "Medicine Cost (ex-GST)", val: r.monthly_cogs_ex_gst, color: "#38bdf8" },
+    { lbl: "GST Component (" + state.gst_pct + "%)", val: r.monthly_gst, color: "#64748b" },
+    { lbl: "Shop Operating Expenses", val: r.monthly_shop_opex, color: "#f59e0b" }
+  ];
+  if (state.include_personal) {
+    items.push({ lbl: "Personal Expenses (Draw)", val: r.monthly_personal, color: "#a78bfa" });
+  }
+  const finalNet = state.include_personal ? r.monthly_surplus : r.monthly_biz_profit;
+  items.push({
+    lbl: state.include_personal
+      ? (finalNet >= 0 ? "Net Take-Home Surplus" : "Net Monthly Deficit")
+      : (finalNet >= 0 ? "Business Net Profit" : "Business Monthly Loss"),
+    val: finalNet,
+    color: finalNet >= 0 ? "#10b981" : "#fb7185"
+  });
+  if (state.include_incentive) {
+    items.push({ lbl: "PMBI Incentive Bonus (Included Above)", val: r.monthly_incentive, color: "#2dd4bf" });
+  }
+
+  document.getElementById("chartBreakdown").innerHTML = items.map(it => {
+    const pct = Math.min(100, (Math.abs(it.val) / maxRef) * 100);
+    const share = r.monthly_sales > 0 ? ((it.val / r.monthly_sales) * 100).toFixed(1) + "% of rev" : "";
+    return `<div class="bar-row">
+      <div class="bar-meta">
+        <span>${it.lbl}</span>
+        <strong>${fmtINR(it.val)} <span style="color:var(--muted);font-weight:400;font-size:11px;">(${share})</span></strong>
+      </div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct.toFixed(1)}%;background:${it.color};"></div></div>
+    </div>`;
+  }).join("");
+
+  const maxSales = Math.max(20000, Math.ceil(state.daily_sales / 5000) * 5000);
+  const steps = 10;
+  const pts = [];
+  for (let i = 0; i <= steps; i++) {
+    const ds = Math.round((maxSales / steps) * i);
+    const sim = compute(Object.assign({}, state, { daily_sales: ds }));
+    pts.push({ ds, biz: sim.monthly_biz_profit, sur: sim.monthly_surplus });
+  }
+  const allVals = pts.flatMap(p => state.include_personal ? [p.biz, p.sur, 0] : [p.biz, 0]);
+  const minY = Math.min(...allVals);
+  const maxY = Math.max(...allVals, 10000);
+  const spanY = (maxY - minY) || 1;
+
+  const W = 340, H = 195, padL = 52, padR = 14, padT = 14, padB = 28;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+
+  const xOf = ds => padL + (ds / maxSales) * plotW;
+  const yOf = val => padT + ((maxY - val) / spanY) * plotH;
+
+  const pathBiz = pts.map((p, i) => (i === 0 ? "M" : "L") + xOf(p.ds).toFixed(1) + "," + yOf(p.biz).toFixed(1)).join(" ");
+  const pathSur = pts.map((p, i) => (i === 0 ? "M" : "L") + xOf(p.ds).toFixed(1) + "," + yOf(p.sur).toFixed(1)).join(" ");
+  const curX = xOf(state.daily_sales);
+  const curY = yOf(state.include_personal ? r.monthly_surplus : r.monthly_biz_profit);
+
+  const yTicks = [maxY, 0, minY];
+  const gridSvg = yTicks.map(v => {
+    const y = yOf(v);
+    const lbl = (v < 0 ? "-₹" : "₹") + Math.round(Math.abs(v) / 1000) + "k";
+    return `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="${v === 0 ? '#94a3b8' : '#1f2d47'}" stroke-dasharray="${v === 0 ? '4,3' : ''}" stroke-width="${v === 0 ? '1.2' : '1'}" />
+            <text x="${padL - 6}" y="${(y + 3.5).toFixed(1)}" fill="#94a3b8" font-size="9.5" text-anchor="end">${lbl}</text>`;
+  }).join("");
+
+  const xTicks = [0, maxSales * 0.25, maxSales * 0.5, maxSales * 0.75, maxSales];
+  const xSvg = xTicks.map(v =>
+    `<text x="${xOf(v).toFixed(1)}" y="${H - 8}" fill="#94a3b8" font-size="9.5" text-anchor="middle">₹${Math.round(v / 1000)}k</text>`
+  ).join("");
+
+  document.getElementById("chartCurve").innerHTML = `
+    <div class="chart-wrap">
+      <svg viewBox="0 0 ${W} ${H}" width="100%" height="auto" style="display:block;">
+        ${gridSvg}
+        ${xSvg}
+        <path d="${pathBiz}" fill="none" stroke="#38bdf8" stroke-width="2.2" />
+        ${state.include_personal ? `<path d="${pathSur}" fill="none" stroke="#10b981" stroke-width="2.6" />` : ""}
+        <line x1="${curX.toFixed(1)}" y1="${padT}" x2="${curX.toFixed(1)}" y2="${H - padB}" stroke="#f59e0b" stroke-dasharray="3,3" stroke-width="1" />
+        <circle cx="${curX.toFixed(1)}" cy="${curY.toFixed(1)}" r="4.5" fill="${(state.include_personal ? r.monthly_surplus : r.monthly_biz_profit) >= 0 ? '#10b981' : '#fb7185'}" stroke="#fff" stroke-width="1.5" />
+      </svg>
+    </div>
+    <div class="legend">
+      <span><i class="dot" style="background:#38bdf8;"></i>Shop Profit</span>
+      ${state.include_personal ? `<span><i class="dot" style="background:#10b981;"></i>Net Surplus (After Personal)</span>` : ""}
+      <span><i class="dot" style="background:#f59e0b;"></i>Your Sales: ${fmtINR(state.daily_sales)}/day</span>
+    </div>
+  `;
+}
+
+function syncFromSlider(key, val) {
+  state[key] = Number(val) || 0;
+  saveState();
+  render();
+}
+
+function syncFromInput(key, val) {
+  const n = Number(val);
+  state[key] = isNaN(n) || n < 0 ? 0 : n;
+  saveState();
+  render();
+}
+
+function togglePersonal(checked) {
+  state.include_personal = checked;
+  saveState();
+  render();
+}
+
+function toggleIncentive(checked) {
+  state.include_incentive = checked;
+  saveState();
+  render();
+}
+
+function setGst(val) {
+  state.gst_pct = val;
+  saveState();
+  render();
+}
+
+function applyPreset(idx) {
+  Object.assign(state, PRESETS[idx]);
+  saveState();
+  render();
+}
+
+function setTab(tab) {
+  state.active_tab = tab;
+  document.getElementById("tabBreakdown").classList.toggle("active", tab === "breakdown");
+  document.getElementById("tabCurve").classList.toggle("active", tab === "curve");
+  document.getElementById("chartBreakdown").style.display = tab === "breakdown" ? "block" : "none";
+  document.getElementById("chartCurve").style.display = tab === "curve" ? "block" : "none";
+  saveState();
+}
+
+function resetDefaults() {
+  state = Object.assign({}, DEFAULTS);
+  saveState();
+  setTab("breakdown");
+  render();
+}
+
+setTab(state.active_tab || "breakdown");
+render();
+</script>
+</body>
+</html>
