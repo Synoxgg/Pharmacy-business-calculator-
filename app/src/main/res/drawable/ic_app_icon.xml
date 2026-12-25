@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Emerald rounded background -->
+    <path
+        android:fillColor="#0F766E"
+        android:pathData="M20,0 L88,0 Q108,0 108,20 L108,88 Q108,108 88,108 L20,108 Q0,108 0,88 L0,20 Q0,0 20,0 Z" />
+    <!-- Subtle inner card -->
+    <path
+        android:fillColor="#115E59"
+        android:pathData="M24,18 L84,18 Q90,18 90,24 L90,84 Q90,90 84,90 L24,90 Q18,90 18,84 L18,24 Q18,18 24,18 Z" />
+    <!-- Medical Cross -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M48,28 L60,28 L60,44 L76,44 L76,56 L60,56 L60,72 L48,72 L48,56 L32,56 L32,44 L48,44 Z" />
+    <!-- Emerald Accent Bar -->
+    <path
+        android:fillColor="#34D399"
+        android:pathData="M30,78 L78,78 Q82,78 82,82 Q82,86 78,86 L30,86 Q26,86 26,82 Q26,78 30,78 Z" />
+</vector>
