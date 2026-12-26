@@ -140,6 +140,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 8px;
     margin-bottom: 12px;
   }
   .card-title {
@@ -154,11 +155,10 @@
     background: var(--card-alt);
     color: var(--muted);
     border: 1px solid var(--border);
+    white-space: nowrap;
   }
 
-  .ctrl {
-    margin-bottom: 14px;
-  }
+  .ctrl { margin-bottom: 14px; }
   .ctrl:last-child { margin-bottom: 0; }
   .ctrl-top {
     display: flex;
@@ -243,12 +243,12 @@
   .switch input:checked + .slider-sw { background: var(--accent); }
   .switch input:checked + .slider-sw:before { transform: translateX(22px); }
 
-  .personal-body {
+  .toggle-body {
     margin-top: 12px;
     padding-top: 12px;
     border-top: 1px solid var(--border);
   }
-  .personal-body.hidden { display: none; }
+  .toggle-body.hidden { display: none; }
 
   .seg-group {
     display: flex;
@@ -256,12 +256,12 @@
   }
   .seg-btn {
     flex: 1;
-    padding: 7px 0;
+    padding: 7px 4px;
     border-radius: 8px;
     border: 1px solid var(--border);
     background: var(--bg);
     color: var(--muted);
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 700;
     cursor: pointer;
   }
@@ -391,7 +391,7 @@
 <div class="header">
   <div class="title-wrap">
     <h1>Pharmacy Business Calculator</h1>
-    <p>Jan Aushadhi 30% Margin, Daily Expenses &amp; Net Profit</p>
+    <p>Jan Aushadhi 30% Margin, Off Days &amp; Net Profit</p>
   </div>
   <button class="reset-btn" onclick="resetDefaults()">Reset</button>
 </div>
@@ -406,29 +406,30 @@
 <div class="kpi-grid">
   <div class="kpi primary" id="kpiMainCard">
     <div class="kpi-label" id="kpiMainLabel">Monthly Net Surplus</div>
-    <div class="kpi-val pos" id="kpiMainVal">₹52,714</div>
-    <div class="kpi-sub" id="kpiMainSub">₹1,757/day • Shop: ₹62,714</div>
+    <div class="kpi-val pos" id="kpiMainVal">₹41,686</div>
+    <div class="kpi-sub" id="kpiMainSub">₹1,603/open day • Shop: ₹51,686</div>
   </div>
   <div class="kpi">
-    <div class="kpi-label">Total Daily Expenses</div>
-    <div class="kpi-val amber" id="kpiExpVal">₹1,500</div>
-    <div class="kpi-sub" id="kpiExpSub">₹45,000/mo (Shop + Personal)</div>
+    <div class="kpi-label" id="kpiExpLabel">Expense / Open Day</div>
+    <div class="kpi-val amber" id="kpiExpVal">₹1,715</div>
+    <div class="kpi-sub" id="kpiExpSub">₹44,600/mo (26 open days)</div>
   </div>
   <div class="kpi">
-    <div class="kpi-label">Break-Even / Day</div>
-    <div class="kpi-val blue" id="kpiBeVal">₹4,102</div>
-    <div class="kpi-sub" id="kpiBeSub">Margin-only floor: ₹5,250</div>
+    <div class="kpi-label" id="kpiBeLabel">Break-Even / Open Day</div>
+    <div class="kpi-val blue" id="kpiBeVal">₹4,691</div>
+    <div class="kpi-sub" id="kpiBeSub">Margin-only floor: ₹6,004</div>
   </div>
   <div class="kpi">
     <div class="kpi-label">Daily Restock Reserve</div>
     <div class="kpi-val" id="kpiStockVal">₹7,143</div>
-    <div class="kpi-sub" id="kpiStockSub">Keep aside for PMBI + GST</div>
+    <div class="kpi-sub" id="kpiStockSub">₹1,85,714/mo PMBI + GST</div>
   </div>
 </div>
 
+<!-- Evening Cash Register Split -->
 <div class="card">
   <div class="card-head">
-    <h2 class="card-title">Evening Cash Register Split (Per Day)</h2>
+    <h2 class="card-title" id="closingTitle">Evening Register Split (Per Open Day)</h2>
     <span class="badge" id="closingSalesBadge">Sales: ₹10,000</span>
   </div>
   <div class="closing-grid">
@@ -437,28 +438,29 @@
       <div class="val" style="color:var(--blue)" id="closeStock">₹7,143</div>
     </div>
     <div class="closing-item">
-      <div class="lbl">Daily Expenses</div>
-      <div class="val" style="color:var(--amber)" id="closeExp">₹1,500</div>
+      <div class="lbl" id="closeExpLbl">Expense Share</div>
+      <div class="val" style="color:var(--amber)" id="closeExp">₹1,715</div>
     </div>
     <div class="closing-item">
       <div class="lbl" id="closeNetLbl">Net Savings*</div>
-      <div class="val" style="color:var(--accent)" id="closeNet">₹1,757</div>
+      <div class="val" style="color:var(--accent)" id="closeNet">₹1,603</div>
     </div>
   </div>
   <div style="font-size:11px;color:var(--muted);margin-top:8px;" id="closingNote">
-    *Includes ₹400/day equivalent from the monthly PMBI incentive (settled monthly).
+    *Covers off-day fixed bills &amp; includes ₹462/open-day share of the monthly PMBI incentive.
   </div>
 </div>
 
+<!-- Shop Revenue & Expenses -->
 <div class="card">
   <div class="card-head">
     <h2 class="card-title">Shop Revenue &amp; Expenses</h2>
-    <span class="badge" id="shopOpexBadge">Shop OpEx: ₹35,000/mo</span>
+    <span class="badge" id="shopOpexBadge">Shop OpEx: ₹34,600/mo</span>
   </div>
 
   <div class="ctrl">
     <div class="ctrl-top">
-      <label>Daily Revenue (MRP Sales)<span class="hint" id="hintMonthlySales">₹3,00,000 / month</span></label>
+      <label>Daily Revenue (Per Open Day)<span class="hint" id="hintMonthlySales">₹2,60,000 / month (26 open days)</span></label>
       <div class="num-wrap"><span>₹</span><input type="number" id="inDailySales" min="0" max="200000" step="500" oninput="syncFromInput('daily_sales', this.value)" /></div>
     </div>
     <input type="range" id="slDailySales" min="500" max="50000" step="500" oninput="syncFromSlider('daily_sales', this.value)" />
@@ -466,7 +468,7 @@
 
   <div class="ctrl">
     <div class="ctrl-top">
-      <label>Shop Rent (Monthly)<span class="hint" id="hintRentDaily">₹500 / day</span></label>
+      <label>Shop Rent (Monthly Fixed)<span class="hint" id="hintRentDaily">₹577 / open day</span></label>
       <div class="num-wrap"><span>₹</span><input type="number" id="inRent" min="0" max="200000" step="500" oninput="syncFromInput('monthly_rent', this.value)" /></div>
     </div>
     <input type="range" id="slRent" min="0" max="50000" step="500" oninput="syncFromSlider('monthly_rent', this.value)" />
@@ -474,7 +476,7 @@
 
   <div class="ctrl">
     <div class="ctrl-top">
-      <label>Pharmacist / Staff (Monthly)<span class="hint" id="hintStaffDaily">₹500 / day</span></label>
+      <label>Pharmacist / Staff (Monthly Fixed)<span class="hint" id="hintStaffDaily">₹577 / open day</span></label>
       <div class="num-wrap"><span>₹</span><input type="number" id="inStaff" min="0" max="200000" step="500" oninput="syncFromInput('monthly_staff', this.value)" /></div>
     </div>
     <input type="range" id="slStaff" min="0" max="50000" step="500" oninput="syncFromSlider('monthly_staff', this.value)" />
@@ -482,7 +484,7 @@
 
   <div class="ctrl">
     <div class="ctrl-top">
-      <label>Electricity, Wi-Fi &amp; POS (Monthly)<span class="hint" id="hintUtilDaily">₹67 / day</span></label>
+      <label>Electricity, Wi-Fi &amp; POS (Monthly Fixed)<span class="hint" id="hintUtilDaily">₹77 / open day</span></label>
       <div class="num-wrap"><span>₹</span><input type="number" id="inUtil" min="0" max="50000" step="250" oninput="syncFromInput('monthly_utilities', this.value)" /></div>
     </div>
     <input type="range" id="slUtil" min="0" max="15000" step="250" oninput="syncFromSlider('monthly_utilities', this.value)" />
@@ -490,18 +492,53 @@
 
   <div class="ctrl">
     <div class="ctrl-top">
-      <label>Daily Shop Counter &amp; Misc (Per Day)<span class="hint" id="hintMiscMonthly">₹3,000 / month</span></label>
+      <label>Daily Shop Counter &amp; Misc (Open Days)<span class="hint" id="hintMiscMonthly">₹2,600 / month (26 open days)</span></label>
       <div class="num-wrap"><span>₹</span><input type="number" id="inMisc" min="0" max="10000" step="25" oninput="syncFromInput('daily_misc', this.value)" /></div>
     </div>
     <input type="range" id="slMisc" min="0" max="2000" step="25" oninput="syncFromSlider('daily_misc', this.value)" />
   </div>
 </div>
 
+<!-- Off Days Toggle Card -->
+<div class="card">
+  <div class="toggle-row">
+    <div>
+      <h2 class="card-title">Shop Off Days (Closed Days)</h2>
+      <div style="font-size:11.5px;color:var(--muted);margin-top:2px;" id="offDaysSummaryTxt">Active: 4 off days • 26 open days / month</div>
+    </div>
+    <label class="switch">
+      <input type="checkbox" id="chkOffDays" onchange="toggleOffDays(this.checked)" />
+      <span class="slider-sw"></span>
+    </label>
+  </div>
+
+  <div class="toggle-body" id="offDaysBody">
+    <div class="ctrl">
+      <div class="ctrl-top">
+        <label>Closed / Off Days per Month<span class="hint" id="hintOpenDays">Shop stays open 26 days out of 30</span></label>
+        <div class="num-wrap"><input type="number" id="inOffDays" min="0" max="20" step="1" oninput="syncFromInput('off_days', this.value)" /><span>days</span></div>
+      </div>
+      <input type="range" id="slOffDays" min="0" max="15" step="1" oninput="syncFromSlider('off_days', this.value)" />
+    </div>
+
+    <div class="seg-group" style="margin-top:10px;">
+      <button class="seg-btn" id="off2" onclick="setOffDays(2)">2 Days</button>
+      <button class="seg-btn" id="off4" onclick="setOffDays(4)">4 (Sundays)</button>
+      <button class="seg-btn" id="off6" onclick="setOffDays(6)">6 Days</button>
+      <button class="seg-btn" id="off8" onclick="setOffDays(8)">8 Days</button>
+    </div>
+    <div style="font-size:11px;color:var(--muted);margin-top:8px;">
+      Revenue &amp; counter misc run only on open days; rent, staff, utilities &amp; personal costs still apply for the full 30-day month.
+    </div>
+  </div>
+</div>
+
+<!-- Personal Expenses Toggle Card -->
 <div class="card">
   <div class="toggle-row">
     <div>
       <h2 class="card-title">Personal Expenses (Owner's Draw)</h2>
-      <div style="font-size:11.5px;color:var(--muted);margin-top:2px;" id="personalSummaryTxt">Active: ₹10,000/mo (₹333/day)</div>
+      <div style="font-size:11.5px;color:var(--muted);margin-top:2px;" id="personalSummaryTxt">Active: ₹10,000/mo (₹385/open day)</div>
     </div>
     <label class="switch">
       <input type="checkbox" id="chkPersonal" onchange="togglePersonal(this.checked)" />
@@ -509,10 +546,10 @@
     </label>
   </div>
 
-  <div class="personal-body" id="personalBody">
+  <div class="toggle-body" id="personalBody">
     <div class="ctrl">
       <div class="ctrl-top">
-        <label>Monthly Personal Fixed<span class="hint">PG/living, bills, personal care</span></label>
+        <label>Monthly Personal Fixed<span class="hint">PG/living, bills, personal care (full month)</span></label>
         <div class="num-wrap"><span>₹</span><input type="number" id="inPersFixed" min="0" max="200000" step="500" oninput="syncFromInput('monthly_personal_fixed', this.value)" /></div>
       </div>
       <input type="range" id="slPersFixed" min="0" max="50000" step="500" oninput="syncFromSlider('monthly_personal_fixed', this.value)" />
@@ -520,7 +557,7 @@
 
     <div class="ctrl">
       <div class="ctrl-top">
-        <label>Daily Personal Spend (Per Day)<span class="hint" id="hintPersDailyMo">₹3,000 / month (food, fuel, pocket)</span></label>
+        <label>Daily Personal Spend (All 30 Days)<span class="hint" id="hintPersDailyMo">₹3,000 / month (food, fuel, pocket)</span></label>
         <div class="num-wrap"><span>₹</span><input type="number" id="inPersDaily" min="0" max="10000" step="25" oninput="syncFromInput('daily_personal_spend', this.value)" /></div>
       </div>
       <input type="range" id="slPersDaily" min="0" max="2000" step="25" oninput="syncFromSlider('daily_personal_spend', this.value)" />
@@ -528,10 +565,11 @@
   </div>
 </div>
 
+<!-- Margin & Tax Settings -->
 <div class="card">
   <div class="card-head">
     <h2 class="card-title">PMBI Margin &amp; Tax Rules</h2>
-    <span class="badge" id="effMarginBadge">Eff. Gross: 32.6%</span>
+    <span class="badge" id="effMarginBadge">Eff. Gross: 33.2%</span>
   </div>
 
   <div class="ctrl">
@@ -563,16 +601,17 @@
   </div>
 </div>
 
+<!-- Live P&L Table -->
 <div class="card">
   <div class="card-head">
     <h2 class="card-title">Profit &amp; Loss Statement</h2>
-    <span class="badge">30-Day Month</span>
+    <span class="badge" id="pnlDaysBadge">26 Open Days (4 Off)</span>
   </div>
   <table>
     <thead>
       <tr>
         <th>Line Item</th>
-        <th class="num">Daily</th>
+        <th class="num" id="pnlDayCol">Per Open Day</th>
         <th class="num">Monthly</th>
       </tr>
     </thead>
@@ -580,6 +619,7 @@
   </table>
 </div>
 
+<!-- Offline Interactive Charts -->
 <div class="card">
   <div class="tabs">
     <button class="tab-btn active" id="tabBreakdown" onclick="setTab('breakdown')">Monthly Breakdown</button>
@@ -602,6 +642,8 @@ const DEFAULTS = {
   monthly_staff: 15000,
   monthly_utilities: 2000,
   daily_misc: 100,
+  include_off_days: true,
+  off_days: 4,
   include_personal: true,
   monthly_personal_fixed: 7000,
   daily_personal_spend: 100,
@@ -625,7 +667,10 @@ let state = loadState();
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return Object.assign({}, DEFAULTS, JSON.parse(raw));
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return Object.assign({}, DEFAULTS, parsed);
+    }
   } catch (e) {}
   return Object.assign({}, DEFAULTS);
 }
@@ -641,12 +686,16 @@ function fmtINR(n) {
 }
 
 function compute(s) {
-  const days = 30;
+  const calendarDays = 30;
+  const clampedOff = Math.min(Math.max(Math.round(s.off_days || 0), 0), 25);
+  const actualOff = s.include_off_days ? clampedOff : 0;
+  const openDays = Math.max(1, calendarDays - actualOff);
+
   const mRate = s.margin_pct / 100;
   const gRate = s.gst_pct / 100;
   const iRate = s.include_incentive ? (s.incentive_pct / 100) : 0;
 
-  const monthly_sales = s.daily_sales * days;
+  const monthly_sales = s.daily_sales * openDays;
   const monthly_pretax = monthly_sales / (1 + gRate);
   const monthly_gst = monthly_sales - monthly_pretax;
   const monthly_base_margin = monthly_pretax * mRate;
@@ -657,25 +706,27 @@ function compute(s) {
     : 0;
   const monthly_gross = monthly_base_margin + monthly_incentive;
 
-  const monthly_misc = s.daily_misc * days;
+  // Counter misc occurs on open days; rent, staff, utilities are full-month fixed
+  const monthly_misc = s.daily_misc * openDays;
   const monthly_shop_opex = s.monthly_rent + s.monthly_staff + s.monthly_utilities + monthly_misc;
-  const daily_shop_opex = monthly_shop_opex / days;
+  const per_open_shop_opex = monthly_shop_opex / openDays;
 
+  // Personal expenses run across the full 30-day month
   const monthly_pers_fixed = s.include_personal ? s.monthly_personal_fixed : 0;
-  const monthly_pers_daily_sum = s.include_personal ? (s.daily_personal_spend * days) : 0;
+  const monthly_pers_daily_sum = s.include_personal ? (s.daily_personal_spend * calendarDays) : 0;
   const monthly_personal = monthly_pers_fixed + monthly_pers_daily_sum;
-  const daily_personal = monthly_personal / days;
+  const per_open_personal = monthly_personal / openDays;
 
   const monthly_total_outflow = monthly_shop_opex + monthly_personal;
-  const daily_total_outflow = monthly_total_outflow / days;
+  const per_open_total_outflow = monthly_total_outflow / openDays;
 
   const monthly_biz_profit = monthly_gross - monthly_shop_opex;
-  const daily_biz_profit = monthly_biz_profit / days;
+  const per_open_biz_profit = monthly_biz_profit / openDays;
 
   const monthly_surplus = monthly_biz_profit - monthly_personal;
-  const daily_surplus = monthly_surplus / days;
+  const per_open_surplus = monthly_surplus / openDays;
 
-  const daily_restock = (monthly_cogs_ex_gst + monthly_gst) / days;
+  const daily_restock = (monthly_cogs_ex_gst + monthly_gst) / openDays;
 
   const eff_margin = mRate / (1 + gRate);
   const eff_inc = ((1 - mRate) / (1 + gRate)) * iRate;
@@ -695,9 +746,9 @@ function compute(s) {
       }
     }
     return {
-      dailyActive: beIncMonthly / days,
+      dailyActive: beIncMonthly / openDays,
       monthlyActive: beIncMonthly,
-      dailyMarginOnly: beMarginMonthly / days,
+      dailyMarginOnly: beMarginMonthly / openDays,
       monthlyMarginOnly: beMarginMonthly
     };
   }
@@ -706,6 +757,8 @@ function compute(s) {
   const allBE = calcBE(monthly_total_outflow);
 
   return {
+    openDays,
+    actualOff,
     monthly_sales,
     monthly_pretax,
     monthly_gst,
@@ -715,15 +768,15 @@ function compute(s) {
     monthly_gross,
     monthly_misc,
     monthly_shop_opex,
-    daily_shop_opex,
+    per_open_shop_opex,
     monthly_personal,
-    daily_personal,
+    per_open_personal,
     monthly_total_outflow,
-    daily_total_outflow,
+    per_open_total_outflow,
     monthly_biz_profit,
-    daily_biz_profit,
+    per_open_biz_profit,
     monthly_surplus,
-    daily_surplus,
+    per_open_surplus,
     daily_restock,
     gross_pct: monthly_sales > 0 ? (monthly_gross / monthly_sales) * 100 : 0,
     shopBE,
@@ -738,6 +791,7 @@ function syncControls() {
     ["inStaff", "slStaff", state.monthly_staff],
     ["inUtil", "slUtil", state.monthly_utilities],
     ["inMisc", "slMisc", state.daily_misc],
+    ["inOffDays", "slOffDays", state.off_days],
     ["inPersFixed", "slPersFixed", state.monthly_personal_fixed],
     ["inPersDaily", "slPersDaily", state.daily_personal_spend],
     ["inMargin", "slMargin", state.margin_pct]
@@ -749,12 +803,20 @@ function syncControls() {
     slEl.value = Math.min(Math.max(val, Number(slEl.min)), Number(slEl.max));
   });
 
+  document.getElementById("chkOffDays").checked = state.include_off_days;
+  document.getElementById("offDaysBody").classList.toggle("hidden", !state.include_off_days);
+
   document.getElementById("chkPersonal").checked = state.include_personal;
   document.getElementById("personalBody").classList.toggle("hidden", !state.include_personal);
+
   document.getElementById("chkIncentive").checked = state.include_incentive;
 
   [0, 5, 12].forEach(g => {
     document.getElementById("gst" + g).classList.toggle("active", state.gst_pct === g);
+  });
+
+  [2, 4, 6, 8].forEach(d => {
+    document.getElementById("off" + d).classList.toggle("active", state.include_off_days && state.off_days === d);
   });
 
   PRESETS.forEach((p, idx) => {
@@ -770,22 +832,32 @@ function syncControls() {
 function render() {
   syncControls();
   const r = compute(state);
+  const dayUnit = r.actualOff > 0 ? "open day" : "day";
 
-  document.getElementById("hintMonthlySales").textContent = fmtINR(r.monthly_sales) + " / month";
-  document.getElementById("hintRentDaily").textContent = fmtINR(state.monthly_rent / 30) + " / day";
-  document.getElementById("hintStaffDaily").textContent = fmtINR(state.monthly_staff / 30) + " / day";
-  document.getElementById("hintUtilDaily").textContent = fmtINR(state.monthly_utilities / 30) + " / day";
-  document.getElementById("hintMiscMonthly").textContent = fmtINR(r.monthly_misc) + " / month";
-  document.getElementById("hintPersDailyMo").textContent = fmtINR(state.daily_personal_spend * 30) + " / month (food, fuel, pocket)";
+  document.getElementById("hintMonthlySales").textContent =
+    fmtINR(r.monthly_sales) + " / month (" + r.openDays + " open days)";
+  document.getElementById("hintRentDaily").textContent = fmtINR(state.monthly_rent / r.openDays) + " / " + dayUnit;
+  document.getElementById("hintStaffDaily").textContent = fmtINR(state.monthly_staff / r.openDays) + " / " + dayUnit;
+  document.getElementById("hintUtilDaily").textContent = fmtINR(state.monthly_utilities / r.openDays) + " / " + dayUnit;
+  document.getElementById("hintMiscMonthly").textContent =
+    fmtINR(r.monthly_misc) + " / month (" + r.openDays + " open days)";
+  document.getElementById("hintPersDailyMo").textContent =
+    fmtINR(state.daily_personal_spend * 30) + " / month (all 30 days)";
   document.getElementById("shopOpexBadge").textContent = "Shop OpEx: " + fmtINR(r.monthly_shop_opex) + "/mo";
   document.getElementById("effMarginBadge").textContent = "Eff. Gross: " + r.gross_pct.toFixed(1) + "%";
 
+  document.getElementById("offDaysSummaryTxt").textContent = state.include_off_days
+    ? "Active: " + r.actualOff + " off day" + (r.actualOff === 1 ? "" : "s") + " • " + r.openDays + " open days / month"
+    : "Off: Shop runs all 30 days / month";
+  document.getElementById("hintOpenDays").textContent =
+    "Shop stays open " + r.openDays + " days out of 30";
+
   document.getElementById("personalSummaryTxt").textContent = state.include_personal
-    ? "Active: " + fmtINR(r.monthly_personal) + "/mo (" + fmtINR(r.daily_personal) + "/day)"
+    ? "Active: " + fmtINR(r.monthly_personal) + "/mo (" + fmtINR(r.per_open_personal) + "/" + dayUnit + ")"
     : "Off: Business-only profit view";
 
   const mainVal = state.include_personal ? r.monthly_surplus : r.monthly_biz_profit;
-  const mainDaily = state.include_personal ? r.daily_surplus : r.daily_biz_profit;
+  const mainDaily = state.include_personal ? r.per_open_surplus : r.per_open_biz_profit;
   const mainCard = document.getElementById("kpiMainCard");
   const mainValEl = document.getElementById("kpiMainVal");
   mainCard.className = "kpi " + (mainVal >= 0 ? "primary" : "danger");
@@ -795,53 +867,64 @@ function render() {
     : (mainVal >= 0 ? "Monthly Shop Profit" : "Monthly Shop Loss");
   mainValEl.textContent = fmtINR(mainVal);
   document.getElementById("kpiMainSub").textContent = state.include_personal
-    ? fmtINR(mainDaily) + "/day • Shop: " + fmtINR(r.monthly_biz_profit)
-    : fmtINR(mainDaily) + "/day (" + (r.monthly_sales > 0 ? ((mainVal / r.monthly_sales) * 100).toFixed(1) : "0.0") + "% net)";
+    ? fmtINR(mainDaily) + "/" + dayUnit + " • Shop: " + fmtINR(r.monthly_biz_profit)
+    : fmtINR(mainDaily) + "/" + dayUnit + " (" + (r.monthly_sales > 0 ? ((mainVal / r.monthly_sales) * 100).toFixed(1) : "0.0") + "% net)";
 
-  document.getElementById("kpiExpVal").textContent = fmtINR(r.daily_total_outflow);
-  document.getElementById("kpiExpSub").textContent = fmtINR(r.monthly_total_outflow) + "/mo " +
-    (state.include_personal ? "(Shop + Personal)" : "(Shop only)");
+  document.getElementById("kpiExpLabel").textContent = r.actualOff > 0 ? "Expense / Open Day" : "Total Daily Expenses";
+  document.getElementById("kpiExpVal").textContent = fmtINR(r.per_open_total_outflow);
+  document.getElementById("kpiExpSub").textContent = fmtINR(r.monthly_total_outflow) + "/mo (" + r.openDays + " open days)";
 
   const activeBE = state.include_personal ? r.allBE : r.shopBE;
+  document.getElementById("kpiBeLabel").textContent = r.actualOff > 0 ? "Break-Even / Open Day" : "Break-Even / Day";
   document.getElementById("kpiBeVal").textContent = fmtINR(activeBE.dailyActive);
   document.getElementById("kpiBeSub").textContent = state.include_personal
     ? "Shop-only: " + fmtINR(r.shopBE.dailyActive) + " • No-inc: " + fmtINR(activeBE.dailyMarginOnly)
     : "Margin-only floor: " + fmtINR(activeBE.dailyMarginOnly);
 
   document.getElementById("kpiStockVal").textContent = fmtINR(r.daily_restock);
-  document.getElementById("kpiStockSub").textContent = fmtINR(r.daily_restock * 30) + "/mo PMBI + GST";
+  document.getElementById("kpiStockSub").textContent = fmtINR(r.daily_restock * r.openDays) + "/mo PMBI + GST";
 
+  document.getElementById("closingTitle").textContent =
+    r.actualOff > 0 ? "Evening Register Split (Per Open Day)" : "Evening Cash Register Split (Per Day)";
   document.getElementById("closingSalesBadge").textContent = "Sales: " + fmtINR(state.daily_sales);
   document.getElementById("closeStock").textContent = fmtINR(r.daily_restock);
-  document.getElementById("closeExp").textContent = fmtINR(r.daily_total_outflow);
+  document.getElementById("closeExpLbl").textContent = r.actualOff > 0 ? "Expense Share" : "Daily Expenses";
+  document.getElementById("closeExp").textContent = fmtINR(r.per_open_total_outflow);
   const closeNetEl = document.getElementById("closeNet");
   closeNetEl.textContent = fmtINR(mainDaily);
   closeNetEl.style.color = mainDaily >= 0 ? "var(--accent)" : "var(--rose)";
   document.getElementById("closeNetLbl").textContent = state.include_personal ? "Net Savings*" : "Shop Profit*";
-  document.getElementById("closingNote").textContent = state.include_incentive
-    ? "*Includes " + fmtINR(r.monthly_incentive / 30) + "/day equivalent from the " + fmtINR(r.monthly_incentive) + "/mo PMBI incentive."
-    : "*Calculated strictly on base operating margin (PMBI incentive toggled OFF).";
+
+  const incShareTxt = state.include_incentive
+    ? "includes " + fmtINR(r.monthly_incentive / r.openDays) + "/" + dayUnit + " share of the " + fmtINR(r.monthly_incentive) + "/mo PMBI incentive."
+    : "calculated strictly on base operating margin (PMBI incentive OFF).";
+  document.getElementById("closingNote").textContent =
+    (r.actualOff > 0 ? "*Covers " + r.actualOff + " off-day fixed bills & " : "*") + incShareTxt;
+
+  document.getElementById("pnlDaysBadge").textContent =
+    r.actualOff > 0 ? (r.openDays + " Open Days (" + r.actualOff + " Off)") : "30 Open Days";
+  document.getElementById("pnlDayCol").textContent = r.actualOff > 0 ? "Per Open Day" : "Daily";
 
   const rows = [
     { name: "Revenue (MRP Sales)", d: state.daily_sales, m: r.monthly_sales, cls: "" },
-    { name: "Medicine Cost (ex-GST)", d: -r.monthly_cogs_ex_gst / 30, m: -r.monthly_cogs_ex_gst, cls: "muted-row" },
-    { name: "GST in MRP (" + state.gst_pct + "%)", d: -r.monthly_gst / 30, m: -r.monthly_gst, cls: "muted-row" },
-    { name: state.margin_pct + "% Base Margin", d: r.monthly_base_margin / 30, m: r.monthly_base_margin, cls: "" },
-    { name: "PMBI Incentive (12%, max ₹12k)", d: r.monthly_incentive / 30, m: r.monthly_incentive, cls: "" },
-    { name: "Total Gross Earnings", d: r.monthly_gross / 30, m: r.monthly_gross, cls: "subtotal" },
-    { name: "Shop Rent", d: -state.monthly_rent / 30, m: -state.monthly_rent, cls: "muted-row" },
-    { name: "Pharmacist / Staff", d: -state.monthly_staff / 30, m: -state.monthly_staff, cls: "muted-row" },
-    { name: "Electricity, Wi-Fi & POS", d: -state.monthly_utilities / 30, m: -state.monthly_utilities, cls: "muted-row" },
-    { name: "Daily Shop Counter Misc", d: -state.daily_misc, m: -r.monthly_misc, cls: "muted-row" },
-    { name: "Total Shop Operating Expenses", d: -r.daily_shop_opex, m: -r.monthly_shop_opex, cls: "subtotal" },
-    { name: "Business Net Profit", d: r.daily_biz_profit, m: r.monthly_biz_profit, cls: state.include_personal ? "subtotal" : (r.monthly_biz_profit >= 0 ? "final" : "final loss") }
+    { name: "Medicine Cost (ex-GST)", d: -r.monthly_cogs_ex_gst / r.openDays, m: -r.monthly_cogs_ex_gst, cls: "muted-row" },
+    { name: "GST in MRP (" + state.gst_pct + "%)", d: -r.monthly_gst / r.openDays, m: -r.monthly_gst, cls: "muted-row" },
+    { name: state.margin_pct + "% Base Margin", d: r.monthly_base_margin / r.openDays, m: r.monthly_base_margin, cls: "" },
+    { name: "PMBI Incentive (12%, max ₹12k)", d: r.monthly_incentive / r.openDays, m: r.monthly_incentive, cls: "" },
+    { name: "Total Gross Earnings", d: r.monthly_gross / r.openDays, m: r.monthly_gross, cls: "subtotal" },
+    { name: "Shop Rent (Fixed)", d: -state.monthly_rent / r.openDays, m: -state.monthly_rent, cls: "muted-row" },
+    { name: "Pharmacist / Staff (Fixed)", d: -state.monthly_staff / r.openDays, m: -state.monthly_staff, cls: "muted-row" },
+    { name: "Electricity, Wi-Fi & POS", d: -state.monthly_utilities / r.openDays, m: -state.monthly_utilities, cls: "muted-row" },
+    { name: "Shop Counter Misc (" + r.openDays + "d)", d: -state.daily_misc, m: -r.monthly_misc, cls: "muted-row" },
+    { name: "Total Shop Operating Expenses", d: -r.per_open_shop_opex, m: -r.monthly_shop_opex, cls: "subtotal" },
+    { name: "Business Net Profit", d: r.per_open_biz_profit, m: r.monthly_biz_profit, cls: state.include_personal ? "subtotal" : (r.monthly_biz_profit >= 0 ? "final" : "final loss") }
   ];
 
   if (state.include_personal) {
-    rows.push({ name: "Less: Personal Expenses", d: -r.daily_personal, m: -r.monthly_personal, cls: "personal-row" });
+    rows.push({ name: "Less: Personal Expenses (30d)", d: -r.per_open_personal, m: -r.monthly_personal, cls: "personal-row" });
     rows.push({
       name: r.monthly_surplus >= 0 ? "Net Take-Home Surplus" : "Net Monthly Deficit",
-      d: r.daily_surplus,
+      d: r.per_open_surplus,
       m: r.monthly_surplus,
       cls: r.monthly_surplus >= 0 ? "final" : "final loss"
     });
@@ -938,9 +1021,9 @@ function renderCharts(r) {
       </svg>
     </div>
     <div class="legend">
-      <span><i class="dot" style="background:#38bdf8;"></i>Shop Profit</span>
-      ${state.include_personal ? `<span><i class="dot" style="background:#10b981;"></i>Net Surplus (After Personal)</span>` : ""}
-      <span><i class="dot" style="background:#f59e0b;"></i>Your Sales: ${fmtINR(state.daily_sales)}/day</span>
+      <span><i class="dot" style="background:#38bdf8;"></i>Shop Profit (${r.openDays}d)</span>
+      ${state.include_personal ? `<span><i class="dot" style="background:#10b981;"></i>Net Surplus</span>` : ""}
+      <span><i class="dot" style="background:#f59e0b;"></i>Sales: ${fmtINR(state.daily_sales)}/open day</span>
     </div>
   `;
 }
@@ -953,7 +1036,24 @@ function syncFromSlider(key, val) {
 
 function syncFromInput(key, val) {
   const n = Number(val);
-  state[key] = isNaN(n) || n < 0 ? 0 : n;
+  if (key === "off_days") {
+    state[key] = isNaN(n) ? 0 : Math.min(Math.max(Math.round(n), 0), 25);
+  } else {
+    state[key] = isNaN(n) || n < 0 ? 0 : n;
+  }
+  saveState();
+  render();
+}
+
+function toggleOffDays(checked) {
+  state.include_off_days = checked;
+  saveState();
+  render();
+}
+
+function setOffDays(days) {
+  state.include_off_days = true;
+  state.off_days = days;
   saveState();
   render();
 }
